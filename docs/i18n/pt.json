@@ -1,0 +1,224 @@
+{
+  "lang": "pt-BR",
+  "meta": {
+    "title": "LanguageController — i18n leve para o DOM"
+  },
+  "common": {
+    "copy": "Copiar",
+    "copied": "Copiado!"
+  },
+  "nav": {
+    "start": "Começar",
+    "guides": "Guias",
+    "api": "API",
+    "language": "Escolha um idioma"
+  },
+  "hero": {
+    "tagline": "Um controlador de i18n leve e sem dependências para traduzir o DOM em Vanilla JS.",
+    "subtitle": "Inclua um script, adicione <code>data-lang</code> ao seu HTML e troque de idioma na hora.",
+    "getStarted": "Começar",
+    "github": "Ver no GitHub",
+    "version": "Versão {version} · Licença MIT"
+  },
+  "table": {
+    "option": "Opção",
+    "type": "Tipo",
+    "default": "Padrão",
+    "description": "Descrição",
+    "method": "Método",
+    "returns": "Retorno"
+  },
+  "demo": {
+    "title": "Demonstração ao vivo",
+    "intro": "Esta página é traduzida pelo LanguageController. Escolha um idioma no topo e veja tudo se atualizar — inclusive os exemplos abaixo.",
+    "nameLabel": "Interpolação",
+    "namePlaceholder": "Digite seu nome",
+    "guest": "visitante",
+    "welcome": "Boas-vindas, {name}! 👋",
+    "itemsLabel": "Pluralização",
+    "add": "Adicionar item",
+    "remove": "Remover item",
+    "items": {
+      "zero": "Seu carrinho está vazio",
+      "one": "{count} item no carrinho",
+      "other": "{count} itens no carrinho"
+    },
+    "formattingLabel": "Formatação",
+    "number": "Número",
+    "currency": "Moeda",
+    "date": "Data",
+    "eventLabel": "Eventos",
+    "eventNone": "Troque o idioma para ver o evento <code>languagechange</code>.",
+    "event": "Trocou de <code>{previous}</code> para <code>{language}</code> ({locale})"
+  },
+  "why": {
+    "title": "Por que LanguageController?",
+    "intro": "A maioria das bibliotecas de i18n é feita para frameworks e bundlers. O LanguageController é para todo o resto: sites estáticos, landing pages, protótipos, páginas renderizadas no servidor e pequenas aplicações que só precisam falar mais de um idioma.",
+    "p1": "<strong>Um arquivo, zero dependências.</strong> Adicione uma tag <code>&lt;script&gt;</code> e pronto. Sem etapa de build.",
+    "p2": "<strong>HTML em primeiro lugar.</strong> Marque os elementos com <code>data-lang</code> e o controlador traduz para você.",
+    "p3": "<strong>Feito com padrões da web.</strong> Pluralização e formatação usam as APIs nativas <code>Intl</code> do navegador.",
+    "p4": "<strong>Seguro por padrão.</strong> Valores interpolados são escapados, e chaves ausentes nunca quebram sua página."
+  },
+  "features": {
+    "title": "Funcionalidades",
+    "live": { "title": "🔄 Tradução em tempo real", "text": "Traduz todo elemento com data-lang e mantém o <code>&lt;html lang&gt;</code> sincronizado." },
+    "attrs": { "title": "🏷️ Atributos", "text": "Traduz placeholder, title, aria-label, alt e qualquer outro atributo com <code>data-lang-attr</code>." },
+    "nested": { "title": "🧩 Chaves aninhadas", "text": "Organize os textos em objetos aninhados e acesse com caminhos como <code>buttons/save</code>." },
+    "interp": { "title": "💬 Interpolação", "text": "Insira valores por nome ou por posição, pelo JavaScript ou direto no HTML." },
+    "plural": { "title": "🔢 Pluralização", "text": "Escolhe a forma certa para cada idioma com <code>Intl.PluralRules</code>." },
+    "fallback": { "title": "🛟 Fallback", "text": "Chaves ausentes são buscadas em um idioma de fallback e, se ainda faltarem, exibidas como um aviso visível." },
+    "detect": { "title": "🌍 Detecção e persistência", "text": "Usa o idioma do navegador do visitante e lembra a escolha dele." },
+    "lazy": { "title": "📦 Carregamento sob demanda", "text": "Mantenha cada idioma em seu próprio arquivo JSON e baixe só quando precisar." },
+    "events": { "title": "📣 Eventos", "text": "Reaja à troca de idioma com <code>onChange()</code> ou com um evento do DOM." },
+    "format": { "title": "💱 Formatação", "text": "Formate números, moedas e datas no idioma ativo." },
+    "dynamic": { "title": "👀 Conteúdo dinâmico", "text": "Traduza conteúdo adicionado depois, manual ou automaticamente." },
+    "xss": { "title": "🔒 Protegido contra XSS", "text": "Valores interpolados são escapados automaticamente." },
+    "ts": { "title": "🟦 TypeScript", "text": "Inclui definições de tipo para autocompletar no seu editor." }
+  },
+  "install": {
+    "title": "Instalação",
+    "cdnTitle": "CDN (recomendado)",
+    "cdnText": "O script expõe uma classe global <code>LanguageController</code>.",
+    "downloadTitle": "Download",
+    "downloadText": "Baixe o <code>LanguageController.js</code> da <a href=\"https://github.com/kaikdandrade/language-controller/releases\">versão mais recente</a> e inclua no seu projeto:",
+    "cjsTitle": "CommonJS / bundlers"
+  },
+  "quick": {
+    "title": "Início rápido",
+    "step1": "<strong>1. Marque seu HTML</strong> com o caminho de cada texto no dicionário:",
+    "step2": "<strong>2. Crie o controlador</strong> com suas traduções e ative um idioma:",
+    "step3": "<strong>3. Troque de idioma</strong> quando quiser — a página inteira se atualiza na hora:"
+  },
+  "dict": {
+    "title": "O dicionário",
+    "p1": "O objeto passado ao construtor tem duas propriedades:",
+    "languages": "<code>languages</code> (<strong>obrigatória</strong>): uma entrada por idioma. Cada entrada é um objeto de tradução ou a URL de um arquivo JSON.",
+    "config": "<code>config</code> (opcional): configurações, descritas em <a href=\"#configuration\">Configuração</a>.",
+    "p2": "Todo objeto de tradução <strong>precisa</strong> ter a propriedade <code>lang</code> com o código HTML do idioma (por exemplo <code>en-US</code> ou <code>pt-BR</code>). Ela é usada no <code>&lt;html lang&gt;</code>, na pluralização e na formatação. O resto é com você — aninhe objetos o quanto quiser.",
+    "tip": "<strong>Dica:</strong> mantenha a mesma estrutura em todos os idiomas. Chaves ausentes em um idioma são buscadas no <code>fallbackLanguage</code>."
+  },
+  "config": {
+    "title": "Configuração",
+    "redWarning": "aviso em vermelho",
+    "dataset": "Nome do atributo <code>data-*</code>. <code>'i18n'</code> vira <code>data-i18n</code>, <code>data-i18n-vars</code> e <code>data-i18n-attr</code>.",
+    "separator": "Separador usado nos caminhos das chaves.",
+    "fallbackLanguage": "Idioma consultado quando uma chave não existe no idioma ativo.",
+    "errorPlaceholder": "Texto exibido quando a tradução não existe em nenhum idioma.",
+    "defaultLanguage": "Idioma inicial usado por <code>init()</code>.",
+    "detectLanguage": "Faz o <code>init()</code> tentar o idioma do navegador.",
+    "persist": "<code>true</code> lembra a escolha no <code>localStorage</code> com a chave <code>languageController</code>. Uma string define uma chave própria.",
+    "observe": "Traduz automaticamente elementos adicionados à página depois."
+  },
+  "guides": {
+    "title": "Guias",
+    "initial": {
+      "title": "Escolhendo o idioma inicial",
+      "p1": "Chame <code>init()</code> em vez de <code>setLanguage()</code> para o controlador escolher. Ele tenta, nesta ordem:",
+      "li1": "O idioma salvo no <code>localStorage</code> (com <code>persist</code> ativo)",
+      "li2": "O idioma do navegador (com <code>detectLanguage</code> ativo)",
+      "li3": "<code>defaultLanguage</code>",
+      "li4": "O primeiro idioma do dicionário",
+      "p2": "A detecção compara tanto as chaves (<code>pt</code>) quanto os valores de <code>lang</code> (<code>pt-BR</code>) e recorre ao idioma base — um visitante com <code>pt-PT</code> recebe a sua tradução <code>pt</code>."
+    },
+    "attrs": {
+      "title": "Traduzindo atributos",
+      "p1": "Use <code>data-lang-attr</code> com pares <code>atributo:caminho</code> separados por <code>;</code>. Os valores de <code>data-lang-vars</code> também valem aqui."
+    },
+    "interp": {
+      "title": "Interpolação",
+      "p1": "Coloque <code>{marcadores}</code> nos textos e passe os valores ao traduzir.",
+      "p2": "No HTML, use <code>data-lang-vars</code> com JSON:",
+      "p3": "Marcadores sem valor continuam como estão, então dados ausentes são fáceis de notar."
+    },
+    "plural": {
+      "title": "Pluralização",
+      "p1": "Use um objeto com as <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules\">categorias de plural</a> e passe <code>count</code>. A forma certa é escolhida pelo <code>Intl.PluralRules</code> do idioma ativo, então idiomas com regras complexas (como russo ou árabe) simplesmente funcionam. <code>zero</code> é opcional e usado quando <code>count</code> é <code>0</code>."
+    },
+    "fallback": {
+      "title": "Idioma de fallback",
+      "p1": "Quando uma chave não existe no idioma ativo, ela é buscada no <code>fallbackLanguage</code>. Se também não existir lá, o <code>errorPlaceholder</code> é exibido para que o problema fique visível em vez de silencioso."
+    },
+    "lazy": {
+      "title": "Carregando idiomas sob demanda (JSON)",
+      "p1": "Use uma URL em vez de um objeto e o idioma é baixado na primeira vez que for usado. Idiomas já carregados trocam na hora.",
+      "p2": "Cada arquivo JSON tem o mesmo formato de um objeto de idioma, incluindo <code>lang</code>:",
+      "p3": "Também dá para adicionar idiomas depois com <code>addLanguage('fr', './i18n/fr.json')</code>.",
+      "note": "Os arquivos JSON são carregados com <code>fetch</code>, então abra sua página por um servidor web (não por <code>file://</code>)."
+    },
+    "events": {
+      "title": "Reagindo à troca de idioma"
+    },
+    "format": {
+      "title": "Formatando números, moedas e datas",
+      "p1": "Toda formatação usa o <code>lang</code> do idioma ativo e aceita as opções padrão do <code>Intl</code>."
+    },
+    "dynamic": {
+      "title": "Conteúdo dinâmico",
+      "p1": "Elementos adicionados depois de definir o idioma podem ser traduzidos de duas formas:",
+      "p2": "Chame <code>destroy()</code> para parar de observar e remover todos os callbacks."
+    },
+    "selector": {
+      "title": "Criando um seletor de idioma",
+      "p1": "Um seletor completo em poucas linhas — esta página usa a mesma abordagem:"
+    }
+  },
+  "api": {
+    "title": "Referência da API",
+    "constructor": "Cria um controlador. Lança um erro se <code>languages</code> não existir.",
+    "init": "Escolhe e ativa o idioma inicial (salvo → navegador → padrão → primeiro).",
+    "setLanguage": "Ativa um idioma, atualiza o <code>&lt;html lang&gt;</code> e traduz a página. Idiomas carregados são aplicados na hora.",
+    "t": "Texto traduzido. <code>params</code> é um objeto (por nome) ou array (por posição); <code>count</code> escolhe o plural.",
+    "getTextLanguage": "Igual a <code>t()</code>.",
+    "translate": "Traduz os elementos <code>data-lang</code> e <code>data-lang-attr</code> dentro de um container (padrão: <code>document</code>).",
+    "addLanguage": "Adiciona ou substitui um idioma (objeto ou URL de JSON).",
+    "detectLanguage": "Idioma do dicionário que corresponde ao navegador (ou à lista informada).",
+    "onChange": "Executa <code>callback({ language, previous, locale })</code> a cada troca. Retorna uma função para cancelar.",
+    "formatNumber": "Formata um número no idioma ativo.",
+    "formatCurrency": "Formata um valor monetário.",
+    "formatDate": "Formata uma data.",
+    "isValidLanguage": "Indica se o idioma existe no dicionário.",
+    "getCurrentLanguage": "Código do idioma ativo (ex: <code>'en'</code>).",
+    "getSelectedLanguage": "Alias de <code>getCurrentLanguage()</code>.",
+    "getCurrentLanguageHTML": "Código HTML do idioma ativo (ex: <code>'en-US'</code>) ou string vazia.",
+    "getLanguages": "Todos os códigos de idioma.",
+    "getLanguagesHTML": "Código HTML de cada idioma (<code>null</code> se ainda não carregado).",
+    "destroy": "Para o observador e remove os callbacks.",
+    "version": "Versão da biblioteca."
+  },
+  "ts": {
+    "title": "TypeScript",
+    "p1": "As definições de tipo estão em <code>LanguageController.d.ts</code>:"
+  },
+  "security": {
+    "title": "Segurança",
+    "s1": "Valores passados para interpolação (por <code>t()</code> ou <code>data-lang-vars</code>) são <strong>escapados</strong>, então entradas do usuário, como nomes, não conseguem injetar HTML ou scripts.",
+    "s2": "Textos escritos <strong>no dicionário</strong> são inseridos como HTML, o que permite usar tags como <code>&lt;br&gt;</code> ou <code>&lt;strong&gt;</code>. Coloque apenas conteúdo confiável nos seus dicionários.",
+    "s3": "Valores de atributos são definidos com <code>setAttribute</code>, que nunca interpreta HTML."
+  },
+  "browsers": {
+    "title": "Navegadores suportados",
+    "p1": "Todos os navegadores modernos (Chrome, Edge, Firefox, Safari). A biblioteca usa campos privados de classe, <code>Object.hasOwn</code> e <code>Intl</code>, então o Internet Explorer não é suportado. Os testes rodam no Node.js 18+."
+  },
+  "versioning": {
+    "title": "Versionamento",
+    "p1": "Este projeto segue o <a href=\"https://semver.org/lang/pt-BR/\">Versionamento Semântico</a>. Use <code>@1</code> na URL do CDN para receber correções e novidades sem mudanças que quebrem. Veja o <a href=\"https://github.com/kaikdandrade/language-controller/blob/main/CHANGELOG.md\">CHANGELOG</a> para saber o que mudou em cada versão."
+  },
+  "contributing": {
+    "title": "Contribuindo",
+    "p1": "Contribuições são bem-vindas! Relatos de bugs, ideias, traduções desta documentação e pull requests ajudam.",
+    "c1": "Faça um fork do repositório.",
+    "c2": "Crie uma branch: <code>git checkout -b feature/minha-feature</code>.",
+    "c3": "Faça suas alterações e rode os testes: <code>npm test</code> (Node.js 18+, sem instalar nada).",
+    "c4": "Atualize o CHANGELOG em <strong>Unreleased</strong>.",
+    "c5": "Faça commits com <a href=\"https://www.conventionalcommits.org/pt-br/\">Conventional Commits</a> (ex: <code>feat: add ...</code>, <code>fix: ...</code>).",
+    "c6": "Abra um pull request."
+  },
+  "license": {
+    "title": "Licença",
+    "p1": "Distribuído sob a <a href=\"https://github.com/kaikdandrade/language-controller/blob/main/LICENSE\">Licença MIT</a>."
+  },
+  "footer": {
+    "madeBy": "Feito com ❤️ por <a href=\"https://github.com/kaikdandrade\">Kaik D' Andrade</a> · Se este projeto te ajuda, deixe uma ⭐",
+    "translated": "Esta página é traduzida com o próprio LanguageController."
+  }
+}

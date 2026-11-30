@@ -1,103 +1,761 @@
 <!DOCTYPE html>
-<html> <!-- atributo 'lang' controlado pelo script! -->
+<!-- The "lang" attribute is set by LanguageController -->
+<html>
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-lang="title">Default Title Text</title>
+    <title data-lang="meta/title">LanguageController</title>
+    <meta name="description" content="A lightweight, dependency-free i18n controller for translating the DOM in Vanilla JS.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+    <style>
+        :root {
+            --bg: #ffffff;
+            --bg-soft: #f6f7f9;
+            --bg-code: #0f172a;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --accent: #2563eb;
+            --accent-soft: #dbeafe;
+            --code-text: #e2e8f0;
+            --radius: 10px;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b0f17;
+                --bg-soft: #121826;
+                --bg-code: #0a0e16;
+                --text: #e5e7eb;
+                --muted: #9ca3af;
+                --border: #1f2937;
+                --accent: #60a5fa;
+                --accent-soft: #172554;
+            }
+        }
+
+        * { box-sizing: border-box; }
+
+        /* Hide the page until the first language is applied, avoiding a flash of empty text */
+        html:not([lang]) body { opacity: 0; }
+        body { transition: opacity .2s; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+        body {
+            margin: 0;
+            font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        a { color: var(--accent); }
+
+        code {
+            font-family: var(--mono);
+            font-size: .88em;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: .1em .35em;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .bar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: .75rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .brand { font-weight: 700; text-decoration: none; color: var(--text); margin-right: auto; }
+        .bar nav { display: flex; gap: 1rem; }
+        .bar nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+        .bar nav a:hover { color: var(--text); }
+
+        select, input, button {
+            font: inherit;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: .4rem .7rem;
+        }
+
+        button { cursor: pointer; }
+        button:hover { border-color: var(--accent); }
+
+        /* Layout */
+        .layout {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 3rem;
+        }
+
+        aside {
+            position: sticky;
+            top: 72px;
+            align-self: start;
+            max-height: calc(100vh - 90px);
+            overflow: auto;
+            padding: 2rem 0;
+            font-size: .92rem;
+        }
+
+        aside ol { list-style: none; margin: 0; padding: 0; }
+        aside ol ol { padding-left: .9rem; }
+        aside a { display: block; padding: .2rem 0; color: var(--muted); text-decoration: none; }
+        aside a:hover { color: var(--accent); }
+
+        main { padding: 2rem 0 4rem; min-width: 0; }
+
+        section { padding-top: 1rem; }
+        h2 { font-size: 1.6rem; margin: 2.5rem 0 1rem; padding-bottom: .4rem; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.15rem; margin: 2rem 0 .6rem; }
+
+        /* Hero */
+        .hero { padding: 3rem 0 1rem; }
+        .hero h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin: 0 0 .5rem; letter-spacing: -.02em; }
+        .hero .tagline { font-size: 1.25rem; margin: 0 0 .5rem; }
+        .hero .subtitle { color: var(--muted); margin: 0 0 1.5rem; }
+        .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+
+        .btn {
+            display: inline-block;
+            padding: .6rem 1.1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .version { color: var(--muted); font-size: .9rem; }
+
+        /* Code blocks */
+        .code { position: relative; margin: 1rem 0; }
+
+        pre {
+            margin: 0;
+            padding: 1rem 1.1rem;
+            overflow-x: auto;
+            background: var(--bg-code);
+            color: var(--code-text);
+            border-radius: var(--radius);
+            font: .87rem/1.6 var(--mono);
+        }
+
+        pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+
+        .copy {
+            position: absolute;
+            top: .5rem;
+            right: .5rem;
+            font-size: .75rem;
+            padding: .2rem .55rem;
+            background: #1e293b;
+            color: #cbd5e1;
+            border-color: #334155;
+            opacity: 0;
+            transition: opacity .15s;
+        }
+
+        .code:hover .copy, .copy:focus { opacity: 1; }
+
+        /* Tables */
+        .table { overflow-x: auto; margin: 1rem 0; }
+        table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+        th, td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg-soft); }
+        td:first-child { white-space: nowrap; }
+
+        /* Features */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.1rem;
+            background: var(--bg-soft);
+        }
+
+        .card h3 { margin: 0 0 .3rem; font-size: 1rem; }
+        .card p { margin: 0; color: var(--muted); font-size: .93rem; }
+
+        /* Live demo */
+        .demo { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius); padding: 1.25rem; }
+        .demo h2 { border: 0; margin-top: 0; }
+        .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+        .demo .card { background: var(--bg); }
+        .demo label { display: block; font-weight: 600; margin-bottom: .4rem; }
+        .demo input { width: 100%; }
+        .demo .out { margin: .6rem 0 0; font-size: 1.05rem; }
+        .demo dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; }
+        .demo dt { color: var(--muted); }
+        .demo dd { margin: 0; font-family: var(--mono); font-size: .9rem; }
+        .counter { display: flex; gap: .5rem; align-items: center; }
+
+        .note {
+            border-left: 4px solid var(--accent);
+            background: var(--bg-soft);
+            padding: .7rem 1rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+        }
+
+        footer { border-top: 1px solid var(--border); color: var(--muted); text-align: center; padding: 2rem 1rem; font-size: .93rem; }
+
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: 1fr; }
+            aside { display: none; }
+            .bar nav { display: none; }
+        }
+    </style>
 </head>
 
 <body>
-    <h1 data-lang="title">Default Title Text</h1>
-    <h2 data-lang="class">Default 'class' Text</h2>
-    <p>
-        <em data-lang="description">Default Description Text</em>
-    </p>
-    <hr />
-    <!-- data-lang-vars pode ser automátizado com JS -->
-    <p data-lang="copyright" data-lang-vars="[2026]">Default Copyright Text With year variable</p>
-    <hr>
-    <small data-lang="non/existent">Default Error Text</small>
-    <hr>
-    <select name="lang" id="lang-selector" onchange="changeLanguage(event)"></select>
-</body>
+    <header>
+        <div class="bar">
+            <a class="brand" href="#">🌐 LanguageController</a>
+            <nav>
+                <a href="#quick-start" data-lang="nav/start"></a>
+                <a href="#guides" data-lang="nav/guides"></a>
+                <a href="#api" data-lang="nav/api"></a>
+                <a href="https://github.com/kaikdandrade/language-controller">GitHub</a>
+            </nav>
+            <!-- Attribute translation: aria-label and title -->
+            <select id="language" data-lang-attr="aria-label:nav/language; title:nav/language"></select>
+        </div>
+    </header>
 
-<!-- Carrega o script contendo a classe do sistema de internacionalização -->
-<script src="https://cdn.jsdelivr.net/gh/kaikdandrade/LanguageController@main/LanguageController.js"></script>
+    <div class="layout">
+        <aside>
+            <ol>
+                <li><a href="#demo" data-lang="demo/title"></a></li>
+                <li><a href="#why" data-lang="why/title"></a></li>
+                <li><a href="#features" data-lang="features/title"></a></li>
+                <li><a href="#installation" data-lang="install/title"></a></li>
+                <li><a href="#quick-start" data-lang="quick/title"></a></li>
+                <li><a href="#dictionary" data-lang="dict/title"></a></li>
+                <li><a href="#configuration" data-lang="config/title"></a></li>
+                <li><a href="#guides" data-lang="guides/title"></a>
+                    <ol>
+                        <li><a href="#initial-language" data-lang="guides/initial/title"></a></li>
+                        <li><a href="#attributes" data-lang="guides/attrs/title"></a></li>
+                        <li><a href="#interpolation" data-lang="guides/interp/title"></a></li>
+                        <li><a href="#pluralization" data-lang="guides/plural/title"></a></li>
+                        <li><a href="#fallback" data-lang="guides/fallback/title"></a></li>
+                        <li><a href="#lazy-loading" data-lang="guides/lazy/title"></a></li>
+                        <li><a href="#events" data-lang="guides/events/title"></a></li>
+                        <li><a href="#formatting" data-lang="guides/format/title"></a></li>
+                        <li><a href="#dynamic" data-lang="guides/dynamic/title"></a></li>
+                        <li><a href="#selector" data-lang="guides/selector/title"></a></li>
+                    </ol>
+                </li>
+                <li><a href="#api" data-lang="api/title"></a></li>
+                <li><a href="#typescript" data-lang="ts/title"></a></li>
+                <li><a href="#security" data-lang="security/title"></a></li>
+                <li><a href="#browsers" data-lang="browsers/title"></a></li>
+                <li><a href="#versioning" data-lang="versioning/title"></a></li>
+                <li><a href="#contributing" data-lang="contributing/title"></a></li>
+                <li><a href="#license" data-lang="license/title"></a></li>
+            </ol>
+        </aside>
 
-<!-- Consome os recurso da classe de internacionalização -->
-<script>
-    /**
-     * Criar dicionário que vai carregar os dados das frases em cada idioma.
-     * {var} no texto para incluir valores de variáveis em seu texto.
-     * object.lang é obrigatório!! // Usado para configurar o lang do HTML automáticamente
-     */
-    const DICTIONARY = {
-        languages: {
-            pt: { // Português
-                lang: 'pt-BR',
-                title: 'Demonstração da classe LanguageController',
-                description: 'Sistema de Internacionalização. <br/>Altere o idioma clicando na caixa de seleção e escolhendo uma opção de idioma da lista.',
-                class: 'LanguageController()',
-                copyright: '© {noewYear} LanguageController Demostração. Direitos Reservados.'
-            },
-            en: { // Inglês
-                lang: 'en-US',
-                title: 'LanguageController class demonstration',
-                description: 'Internationalization System. <br/>Change the language by clicking the select box and choosing a language option from the list.',
-                class: 'LanguageController()',
-                copyright: '© {noewYear} LanguageController Demonstration. All Rights Reserved.'
-            },
-            es: { // Espanhol
-                lang: 'es-ES',
-                title: 'Demostración de la clase LanguageController',
-                description: 'Sistema de Internacionalización. <br/>Cambie el idioma haciendo clic en el cuadro de selección y eligiendo una opción de idioma de la lista.',
-                class: 'LanguageController()',
-                copyright: '© {noewYear} Demostración de LanguageController. Todos los derechos reservados.'
-            },
-            fr: { // Francês
-                lang: 'fr-FR',
-                title: 'Démonstration de la classe LanguageController',
-                description: 'Système d\'Internationalisation. <br/>Changez la langue en cliquant sur la liste déroulante et en choisissant une option de langue dans la liste.',
-                class: 'LanguageController()',
-                copyright: '© {noewYear} Démonstration de LanguageController. Tous droits réservés.'
-            },
-            it: { // Italiano
-                lang: 'it-IT',
-                title: 'Dimostrazione della classe LanguageController',
-                description: 'Sistema di Internazionalizzazione. <br/>Cambia la lingua facendo clic sulla casella di selezione e scegliendo un\'opzione di lingua dall\'elenco.',
-                class: 'LanguageController()',
-                copyright: '© {noewYear} Dimostrazione di LanguageController. Tutti i diritti riservati.'
-            },
-        }
-    };
+        <main>
+            <!-- Hero -->
+            <section class="hero">
+                <h1>🌐 LanguageController</h1>
+                <p class="tagline" data-lang="hero/tagline"></p>
+                <p class="subtitle" data-lang="hero/subtitle"></p>
+                <div class="actions">
+                    <a class="btn primary" href="#quick-start" data-lang="hero/getStarted"></a>
+                    <a class="btn" href="https://github.com/kaikdandrade/language-controller" data-lang="hero/github"></a>
+                    <span class="version" id="version" data-lang="hero/version"></span>
+                </div>
+            </section>
 
-    // Instância o controldor e define o idioma para carregar
-    const language = new LanguageController(DICTIONARY);
-    language.setLanguage('en');
+            <!-- Live demo -->
+            <section id="demo" class="demo">
+                <h2 data-lang="demo/title"></h2>
+                <p data-lang="demo/intro"></p>
+                <div class="demo-grid">
+                    <div class="card">
+                        <label for="demo-name" data-lang="demo/nameLabel"></label>
+                        <input id="demo-name" type="text" autocomplete="off" data-lang-attr="placeholder:demo/namePlaceholder">
+                        <p class="out" id="demo-welcome" data-lang="demo/welcome"></p>
+                    </div>
+                    <div class="card">
+                        <label data-lang="demo/itemsLabel"></label>
+                        <div class="counter">
+                            <button type="button" id="demo-minus" data-lang-attr="aria-label:demo/remove">−</button>
+                            <button type="button" id="demo-plus" data-lang-attr="aria-label:demo/add">+</button>
+                        </div>
+                        <p class="out" id="demo-items" data-lang="demo/items"></p>
+                    </div>
+                    <div class="card">
+                        <label data-lang="demo/formattingLabel"></label>
+                        <dl>
+                            <dt data-lang="demo/number"></dt><dd id="fmt-number"></dd>
+                            <dt data-lang="demo/currency"></dt><dd id="fmt-currency"></dd>
+                            <dt data-lang="demo/date"></dt><dd id="fmt-date"></dd>
+                        </dl>
+                    </div>
+                    <div class="card">
+                        <label data-lang="demo/eventLabel"></label>
+                        <p class="out" id="demo-event" data-lang="demo/eventNone"></p>
+                    </div>
+                </div>
+            </section>
 
-    // Lógica para montar a caixa de seleção automáticamente
-    const options = (value, text, selected) => {
-        const option = document.createElement('option');
-        option.value = value;
-        option.innerHTML = text;
-        option.selected = selected;
-        return option;
-    };
-    const langSelector = document.getElementById('lang-selector');
-    const langs = {
-        html: language.getLanguagesHTML(),
-        normal: language.getLanguages()
-    };
-    langs.normal.forEach((value, i) => {
-        langSelector.appendChild(options(value, langs.html[i], (value === language.getSelectedLanguage())));
-    });
+            <section id="why">
+                <h2 data-lang="why/title"></h2>
+                <p data-lang="why/intro"></p>
+                <ul>
+                    <li data-lang="why/p1"></li>
+                    <li data-lang="why/p2"></li>
+                    <li data-lang="why/p3"></li>
+                    <li data-lang="why/p4"></li>
+                </ul>
+            </section>
 
-    function changeLanguage(event) {
-        const value = event.target.value;
-        if (language.isValidLanguage(value) && value !== language.getSelectedLanguage())
-            language.setLanguage(value);
+            <section id="features">
+                <h2 data-lang="features/title"></h2>
+                <div class="grid">
+                    <div class="card"><h3 data-lang="features/live/title"></h3><p data-lang="features/live/text"></p></div>
+                    <div class="card"><h3 data-lang="features/attrs/title"></h3><p data-lang="features/attrs/text"></p></div>
+                    <div class="card"><h3 data-lang="features/nested/title"></h3><p data-lang="features/nested/text"></p></div>
+                    <div class="card"><h3 data-lang="features/interp/title"></h3><p data-lang="features/interp/text"></p></div>
+                    <div class="card"><h3 data-lang="features/plural/title"></h3><p data-lang="features/plural/text"></p></div>
+                    <div class="card"><h3 data-lang="features/fallback/title"></h3><p data-lang="features/fallback/text"></p></div>
+                    <div class="card"><h3 data-lang="features/detect/title"></h3><p data-lang="features/detect/text"></p></div>
+                    <div class="card"><h3 data-lang="features/lazy/title"></h3><p data-lang="features/lazy/text"></p></div>
+                    <div class="card"><h3 data-lang="features/events/title"></h3><p data-lang="features/events/text"></p></div>
+                    <div class="card"><h3 data-lang="features/format/title"></h3><p data-lang="features/format/text"></p></div>
+                    <div class="card"><h3 data-lang="features/dynamic/title"></h3><p data-lang="features/dynamic/text"></p></div>
+                    <div class="card"><h3 data-lang="features/xss/title"></h3><p data-lang="features/xss/text"></p></div>
+                    <div class="card"><h3 data-lang="features/ts/title"></h3><p data-lang="features/ts/text"></p></div>
+                </div>
+            </section>
+
+            <section id="installation">
+                <h2 data-lang="install/title"></h2>
+                <h3 data-lang="install/cdnTitle"></h3>
+                <div class="code"><pre><code>&lt;!-- Latest 1.x: receives fixes and new features, never breaking changes --&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/kaikdandrade/language-controller@1/LanguageController.js"&gt;&lt;/script&gt;
+
+&lt;!-- Or pin an exact version --&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/kaikdandrade/language-controller@1.0.0/LanguageController.js"&gt;&lt;/script&gt;</code></pre></div>
+                <p data-lang="install/cdnText"></p>
+
+                <h3 data-lang="install/downloadTitle"></h3>
+                <p data-lang="install/downloadText"></p>
+                <div class="code"><pre><code>&lt;script src="./LanguageController.js"&gt;&lt;/script&gt;</code></pre></div>
+
+                <h3 data-lang="install/cjsTitle"></h3>
+                <div class="code"><pre><code>const LanguageController = require('./LanguageController.js');</code></pre></div>
+            </section>
+
+            <section id="quick-start">
+                <h2 data-lang="quick/title"></h2>
+                <p data-lang="quick/step1"></p>
+                <div class="code"><pre><code>&lt;h1 data-lang="title"&gt;&lt;/h1&gt;
+&lt;p data-lang="messages/welcome" data-lang-vars='{"name": "Ada"}'&gt;&lt;/p&gt;
+&lt;button data-lang="buttons/save"&gt;&lt;/button&gt;</code></pre></div>
+
+                <p data-lang="quick/step2"></p>
+                <div class="code"><pre><code>&lt;script src="https://cdn.jsdelivr.net/gh/kaikdandrade/language-controller@1/LanguageController.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const i18n = new LanguageController({
+    languages: {
+      en: {
+        lang: 'en-US',
+        title: 'My App',
+        messages: { welcome: 'Welcome, {name}!' },
+        buttons: { save: 'Save' }
+      },
+      es: {
+        lang: 'es-ES',
+        title: 'Mi aplicación',
+        messages: { welcome: '¡Bienvenido, {name}!' },
+        buttons: { save: 'Guardar' }
+      }
     }
-</script>
+  });
+
+  i18n.setLanguage('en');
+&lt;/script&gt;</code></pre></div>
+
+                <p data-lang="quick/step3"></p>
+                <div class="code"><pre><code>i18n.setLanguage('es');</code></pre></div>
+            </section>
+
+            <section id="dictionary">
+                <h2 data-lang="dict/title"></h2>
+                <p data-lang="dict/p1"></p>
+                <ul>
+                    <li data-lang="dict/languages"></li>
+                    <li data-lang="dict/config"></li>
+                </ul>
+                <p data-lang="dict/p2"></p>
+                <div class="code"><pre><code>const DICTIONARY = {
+  config: {
+    fallbackLanguage: 'en',
+    defaultLanguage: 'en',
+    detectLanguage: true,
+    persist: true
+  },
+  languages: {
+    en: {
+      lang: 'en-US',
+      title: 'My Application',
+      messages: {
+        welcome: 'Welcome, {name}!',
+        inbox: { zero: 'No messages', one: '{count} message', other: '{count} messages' }
+      },
+      buttons: { save: 'Save', cancel: 'Cancel' },
+      form: { email: 'Email address' }
+    },
+    pt: './i18n/pt.json',
+    es: './i18n/es.json'
+  }
+};</code></pre></div>
+                <p class="note" data-lang="dict/tip"></p>
+            </section>
+
+            <section id="configuration">
+                <h2 data-lang="config/title"></h2>
+                <div class="table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-lang="table/option"></th>
+                                <th data-lang="table/type"></th>
+                                <th data-lang="table/default"></th>
+                                <th data-lang="table/description"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>dataset</code></td><td><code>string</code></td><td><code>'lang'</code></td><td data-lang="config/dataset"></td></tr>
+                            <tr><td><code>separator</code></td><td><code>string</code></td><td><code>'/'</code></td><td data-lang="config/separator"></td></tr>
+                            <tr><td><code>fallbackLanguage</code></td><td><code>string</code></td><td>—</td><td data-lang="config/fallbackLanguage"></td></tr>
+                            <tr><td><code>errorPlaceholder</code></td><td><code>string</code></td><td data-lang="config/redWarning"></td><td data-lang="config/errorPlaceholder"></td></tr>
+                            <tr><td><code>defaultLanguage</code></td><td><code>string</code></td><td>—</td><td data-lang="config/defaultLanguage"></td></tr>
+                            <tr><td><code>detectLanguage</code></td><td><code>boolean</code></td><td><code>false</code></td><td data-lang="config/detectLanguage"></td></tr>
+                            <tr><td><code>persist</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td data-lang="config/persist"></td></tr>
+                            <tr><td><code>observe</code></td><td><code>boolean</code></td><td><code>false</code></td><td data-lang="config/observe"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="guides">
+                <h2 data-lang="guides/title"></h2>
+
+                <h3 id="initial-language" data-lang="guides/initial/title"></h3>
+                <p data-lang="guides/initial/p1"></p>
+                <ol>
+                    <li data-lang="guides/initial/li1"></li>
+                    <li data-lang="guides/initial/li2"></li>
+                    <li data-lang="guides/initial/li3"></li>
+                    <li data-lang="guides/initial/li4"></li>
+                </ol>
+                <div class="code"><pre><code>const i18n = new LanguageController({
+  config: { defaultLanguage: 'en', detectLanguage: true, persist: true },
+  languages: { /* ... */ }
+});
+
+i18n.init();</code></pre></div>
+                <p data-lang="guides/initial/p2"></p>
+
+                <h3 id="attributes" data-lang="guides/attrs/title"></h3>
+                <p data-lang="guides/attrs/p1"></p>
+                <div class="code"><pre><code>&lt;input type="email" data-lang-attr="placeholder:form/email; aria-label:form/email"&gt;
+&lt;img src="logo.png" data-lang-attr="alt:images/logo"&gt;
+&lt;button data-lang="buttons/save" data-lang-attr="title:buttons/saveHint"&gt;&lt;/button&gt;</code></pre></div>
+
+                <h3 id="interpolation" data-lang="guides/interp/title"></h3>
+                <p data-lang="guides/interp/p1"></p>
+                <div class="code"><pre><code>// Dictionary: welcome: 'Welcome, {name}! You have {count} new messages.'
+
+i18n.t('messages/welcome', { name: 'Ada', count: 3 }); // by name, any order
+i18n.t('copyright', [2026]);                           // by position</code></pre></div>
+                <p data-lang="guides/interp/p2"></p>
+                <div class="code"><pre><code>&lt;p data-lang="messages/welcome" data-lang-vars='{"name": "Ada", "count": 3}'&gt;&lt;/p&gt;</code></pre></div>
+                <p data-lang="guides/interp/p3"></p>
+
+                <h3 id="pluralization" data-lang="guides/plural/title"></h3>
+                <p data-lang="guides/plural/p1"></p>
+                <div class="code"><pre><code>// Dictionary
+cart: { zero: 'Your cart is empty', one: '{count} item', other: '{count} items' }
+
+i18n.t('cart', { count: 0 }); // "Your cart is empty"
+i18n.t('cart', { count: 1 }); // "1 item"
+i18n.t('cart', { count: 5 }); // "5 items"</code></pre></div>
+                <div class="code"><pre><code>&lt;span data-lang="cart" data-lang-vars='{"count": 2}'&gt;&lt;/span&gt;</code></pre></div>
+
+                <h3 id="fallback" data-lang="guides/fallback/title"></h3>
+                <p data-lang="guides/fallback/p1"></p>
+                <div class="code"><pre><code>new LanguageController({
+  config: { fallbackLanguage: 'en', errorPlaceholder: '⚠ missing translation' },
+  languages: { /* ... */ }
+});</code></pre></div>
+
+                <h3 id="lazy-loading" data-lang="guides/lazy/title"></h3>
+                <p data-lang="guides/lazy/p1"></p>
+                <div class="code"><pre><code>const i18n = new LanguageController({
+  languages: {
+    en: { lang: 'en-US', title: 'My App' }, // bundled
+    pt: './i18n/pt.json',                   // downloaded on demand
+    es: './i18n/es.json'
+  }
+});
+
+await i18n.setLanguage('pt'); // resolves to true when loaded and applied</code></pre></div>
+                <p data-lang="guides/lazy/p2"></p>
+                <div class="code"><pre><code>{
+  "lang": "pt-BR",
+  "title": "Meu App"
+}</code></pre></div>
+                <p data-lang="guides/lazy/p3"></p>
+                <p class="note" data-lang="guides/lazy/note"></p>
+
+                <h3 id="events" data-lang="guides/events/title"></h3>
+                <div class="code"><pre><code>const stop = i18n.onChange(({ language, previous, locale }) =&gt; {
+  console.log(`Switched from ${previous} to ${language} (${locale})`);
+});
+
+// Or with a DOM event
+document.addEventListener('languagechange', (event) =&gt; {
+  console.log(event.detail.language);
+});
+
+stop(); // removes the callback</code></pre></div>
+
+                <h3 id="formatting" data-lang="guides/format/title"></h3>
+                <p data-lang="guides/format/p1"></p>
+                <div class="code"><pre><code>i18n.formatNumber(1234567.89);                 // "1,234,567.89" (en-US) · "1.234.567,89" (pt-BR)
+i18n.formatNumber(0.42, { style: 'percent' }); // "42%"
+i18n.formatCurrency(19.9, 'EUR');              // "€19.90" · "19,90 €" (es-ES)
+i18n.formatDate(new Date(), { dateStyle: 'long' });</code></pre></div>
+
+                <h3 id="dynamic" data-lang="guides/dynamic/title"></h3>
+                <p data-lang="guides/dynamic/p1"></p>
+                <div class="code"><pre><code>// 1. Manually, for a specific container
+container.innerHTML = '&lt;p data-lang="messages/welcome"&gt;&lt;/p&gt;';
+i18n.translate(container);
+
+// 2. Automatically, for the whole page
+new LanguageController({ config: { observe: true }, languages: { /* ... */ } });</code></pre></div>
+                <p data-lang="guides/dynamic/p2"></p>
+
+                <h3 id="selector" data-lang="guides/selector/title"></h3>
+                <p data-lang="guides/selector/p1"></p>
+                <div class="code"><pre><code>&lt;select id="language"&gt;&lt;/select&gt;
+
+&lt;script&gt;
+  const select = document.getElementById('language');
+  const names = { en: 'English', pt: 'Português', es: 'Español' };
+
+  i18n.getLanguages().forEach((code) =&gt; select.add(new Option(names[code] ?? code, code)));
+
+  i18n.init().then(() =&gt; (select.value = i18n.getCurrentLanguage()));
+  select.addEventListener('change', () =&gt; i18n.setLanguage(select.value));
+&lt;/script&gt;</code></pre></div>
+            </section>
+
+            <section id="api">
+                <h2 data-lang="api/title"></h2>
+                <div class="table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-lang="table/method"></th>
+                                <th data-lang="table/returns"></th>
+                                <th data-lang="table/description"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>new LanguageController(dictionary)</code></td><td>—</td><td data-lang="api/constructor"></td></tr>
+                            <tr><td><code>init()</code></td><td><code>Promise&lt;boolean&gt;</code></td><td data-lang="api/init"></td></tr>
+                            <tr><td><code>setLanguage(code)</code></td><td><code>Promise&lt;boolean&gt;</code></td><td data-lang="api/setLanguage"></td></tr>
+                            <tr><td><code>t(path, params?)</code></td><td><code>string</code></td><td data-lang="api/t"></td></tr>
+                            <tr><td><code>getTextLanguage(path, params?)</code></td><td><code>string</code></td><td data-lang="api/getTextLanguage"></td></tr>
+                            <tr><td><code>translate(container?)</code></td><td><code>void</code></td><td data-lang="api/translate"></td></tr>
+                            <tr><td><code>addLanguage(code, source)</code></td><td><code>void</code></td><td data-lang="api/addLanguage"></td></tr>
+                            <tr><td><code>detectLanguage(preferred?)</code></td><td><code>string | null</code></td><td data-lang="api/detectLanguage"></td></tr>
+                            <tr><td><code>onChange(callback)</code></td><td><code>() =&gt; void</code></td><td data-lang="api/onChange"></td></tr>
+                            <tr><td><code>formatNumber(value, options?)</code></td><td><code>string</code></td><td data-lang="api/formatNumber"></td></tr>
+                            <tr><td><code>formatCurrency(value, currency, options?)</code></td><td><code>string</code></td><td data-lang="api/formatCurrency"></td></tr>
+                            <tr><td><code>formatDate(date, options?)</code></td><td><code>string</code></td><td data-lang="api/formatDate"></td></tr>
+                            <tr><td><code>isValidLanguage(code)</code></td><td><code>boolean</code></td><td data-lang="api/isValidLanguage"></td></tr>
+                            <tr><td><code>getCurrentLanguage()</code></td><td><code>string</code></td><td data-lang="api/getCurrentLanguage"></td></tr>
+                            <tr><td><code>getSelectedLanguage()</code></td><td><code>string</code></td><td data-lang="api/getSelectedLanguage"></td></tr>
+                            <tr><td><code>getCurrentLanguageHTML()</code></td><td><code>string</code></td><td data-lang="api/getCurrentLanguageHTML"></td></tr>
+                            <tr><td><code>getLanguages()</code></td><td><code>string[]</code></td><td data-lang="api/getLanguages"></td></tr>
+                            <tr><td><code>getLanguagesHTML()</code></td><td><code>(string | null)[]</code></td><td data-lang="api/getLanguagesHTML"></td></tr>
+                            <tr><td><code>destroy()</code></td><td><code>void</code></td><td data-lang="api/destroy"></td></tr>
+                            <tr><td><code>LanguageController.VERSION</code></td><td><code>string</code></td><td data-lang="api/version"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="typescript">
+                <h2 data-lang="ts/title"></h2>
+                <p data-lang="ts/p1"></p>
+                <div class="code"><pre><code>import LanguageController = require('./LanguageController');
+
+const dictionary: LanguageController.LanguageDictionary = {
+  languages: { en: { lang: 'en-US', title: 'My App' } }
+};
+
+const i18n = new LanguageController(dictionary);</code></pre></div>
+            </section>
+
+            <section id="security">
+                <h2 data-lang="security/title"></h2>
+                <ul>
+                    <li data-lang="security/s1"></li>
+                    <li data-lang="security/s2"></li>
+                    <li data-lang="security/s3"></li>
+                </ul>
+            </section>
+
+            <section id="browsers">
+                <h2 data-lang="browsers/title"></h2>
+                <p data-lang="browsers/p1"></p>
+            </section>
+
+            <section id="versioning">
+                <h2 data-lang="versioning/title"></h2>
+                <p data-lang="versioning/p1"></p>
+            </section>
+
+            <section id="contributing">
+                <h2 data-lang="contributing/title"></h2>
+                <p data-lang="contributing/p1"></p>
+                <ol>
+                    <li data-lang="contributing/c1"></li>
+                    <li data-lang="contributing/c2"></li>
+                    <li data-lang="contributing/c3"></li>
+                    <li data-lang="contributing/c4"></li>
+                    <li data-lang="contributing/c5"></li>
+                    <li data-lang="contributing/c6"></li>
+                </ol>
+            </section>
+
+            <section id="license">
+                <h2 data-lang="license/title"></h2>
+                <p data-lang="license/p1"></p>
+            </section>
+        </main>
+    </div>
+
+    <footer>
+        <p data-lang="footer/madeBy"></p>
+        <p data-lang="footer/translated"></p>
+    </footer>
+
+    <!-- This documentation is translated with LanguageController itself -->
+    <script src="https://cdn.jsdelivr.net/gh/kaikdandrade/language-controller@1/LanguageController.js"></script>
+    <script>
+        const LANGUAGE_NAMES = { en: 'English', pt: 'Português', es: 'Español' };
+
+        // Each language lives in its own JSON file and is downloaded only when used
+        const i18n = new LanguageController({
+            config: {
+                fallbackLanguage: 'en',
+                defaultLanguage: 'en',
+                detectLanguage: true,
+                persist: 'language-controller-docs'
+            },
+            languages: {
+                en: './i18n/en.json',
+                pt: './i18n/pt.json',
+                es: './i18n/es.json'
+            }
+        });
+
+        const $ = (id) => document.getElementById(id);
+        const setVars = (el, vars) => {
+            el.setAttribute('data-lang-vars', JSON.stringify(vars));
+            i18n.translate(el);
+        };
+
+        // Version shown in the hero
+        $('version').setAttribute('data-lang-vars', JSON.stringify({ version: LanguageController.VERSION }));
+
+        // Language selector
+        const select = $('language');
+        i18n.getLanguages().forEach((code) => select.add(new Option(LANGUAGE_NAMES[code] ?? code, code)));
+        select.addEventListener('change', () => i18n.setLanguage(select.value));
+
+        // Demo: interpolation
+        const nameInput = $('demo-name');
+        const renderWelcome = () => setVars($('demo-welcome'), { name: nameInput.value.trim() || i18n.t('demo/guest') });
+        nameInput.addEventListener('input', renderWelcome);
+
+        // Demo: pluralization
+        let items = 1;
+        const renderItems = () => setVars($('demo-items'), { count: items });
+        $('demo-minus').addEventListener('click', () => { items = Math.max(0, items - 1); renderItems(); });
+        $('demo-plus').addEventListener('click', () => { items++; renderItems(); });
+
+        // Demo: formatting
+        const renderFormatting = () => {
+            $('fmt-number').textContent = i18n.formatNumber(1234567.89);
+            $('fmt-currency').textContent = i18n.formatCurrency(1999.9, 'USD');
+            $('fmt-date').textContent = i18n.formatDate(new Date(), { dateStyle: 'full' });
+        };
+
+        // Re-render dynamic parts on every language change
+        i18n.onChange((detail) => {
+            select.value = detail.language;
+            renderWelcome();
+            renderItems();
+            renderFormatting();
+            if (detail.previous) $('demo-event').innerHTML = i18n.t('demo/event', detail);
+        });
+
+        // Copy buttons for code blocks
+        document.querySelectorAll('.code').forEach((block) => {
+            const button = document.createElement('button');
+            button.className = 'copy';
+            button.type = 'button';
+            button.setAttribute('data-lang', 'common/copy');
+            button.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(block.querySelector('code').textContent);
+                    button.textContent = i18n.t('common/copied');
+                    setTimeout(() => i18n.translate(button), 1500);
+                } catch { /* clipboard not available */ }
+            });
+            block.appendChild(button);
+        });
+
+        // Saved language → browser language → English
+        i18n.init().then((ok) => {
+            if (!ok) document.documentElement.setAttribute('lang', 'en');
+        });
+    </script>
+</body>
 
 </html>

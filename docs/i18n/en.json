@@ -1,0 +1,224 @@
+{
+  "lang": "en-US",
+  "meta": {
+    "title": "LanguageController — Lightweight i18n for the DOM"
+  },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied!"
+  },
+  "nav": {
+    "start": "Get started",
+    "guides": "Guides",
+    "api": "API",
+    "language": "Choose a language"
+  },
+  "hero": {
+    "tagline": "A lightweight, dependency-free i18n controller for translating the DOM in Vanilla JS.",
+    "subtitle": "Drop in one script, add <code>data-lang</code> to your HTML and switch languages instantly.",
+    "getStarted": "Get started",
+    "github": "View on GitHub",
+    "version": "Version {version} · MIT License"
+  },
+  "table": {
+    "option": "Option",
+    "type": "Type",
+    "default": "Default",
+    "description": "Description",
+    "method": "Method",
+    "returns": "Returns"
+  },
+  "demo": {
+    "title": "Live demo",
+    "intro": "This page is translated by LanguageController. Pick a language at the top and watch everything update — including the examples below.",
+    "nameLabel": "Interpolation",
+    "namePlaceholder": "Type your name",
+    "guest": "guest",
+    "welcome": "Welcome, {name}! 👋",
+    "itemsLabel": "Pluralization",
+    "add": "Add item",
+    "remove": "Remove item",
+    "items": {
+      "zero": "Your cart is empty",
+      "one": "{count} item in your cart",
+      "other": "{count} items in your cart"
+    },
+    "formattingLabel": "Formatting",
+    "number": "Number",
+    "currency": "Currency",
+    "date": "Date",
+    "eventLabel": "Events",
+    "eventNone": "Change the language to see the <code>languagechange</code> event.",
+    "event": "Switched from <code>{previous}</code> to <code>{language}</code> ({locale})"
+  },
+  "why": {
+    "title": "Why LanguageController?",
+    "intro": "Most i18n libraries are built for frameworks and bundlers. LanguageController is for everything else: static sites, landing pages, prototypes, server-rendered pages and small apps that just need to speak more than one language.",
+    "p1": "<strong>One file, zero dependencies.</strong> Add a <code>&lt;script&gt;</code> tag and you are done. No build step required.",
+    "p2": "<strong>HTML first.</strong> Mark elements with <code>data-lang</code> and the controller translates them for you.",
+    "p3": "<strong>Built on web standards.</strong> Pluralization and formatting use the browser's native <code>Intl</code> APIs.",
+    "p4": "<strong>Safe by default.</strong> Interpolated values are escaped, and missing keys never break your page."
+  },
+  "features": {
+    "title": "Features",
+    "live": { "title": "🔄 Live translation", "text": "Translates every data-lang element and keeps <code>&lt;html lang&gt;</code> in sync." },
+    "attrs": { "title": "🏷️ Attributes", "text": "Translates placeholder, title, aria-label, alt and any other attribute with <code>data-lang-attr</code>." },
+    "nested": { "title": "🧩 Nested keys", "text": "Organize texts in nested objects and reach them with paths like <code>buttons/save</code>." },
+    "interp": { "title": "💬 Interpolation", "text": "Insert values by name or by position, from JavaScript or straight from HTML." },
+    "plural": { "title": "🔢 Pluralization", "text": "Picks the right form for each language with <code>Intl.PluralRules</code>." },
+    "fallback": { "title": "🛟 Fallback", "text": "Missing keys are looked up in a fallback language, then shown as a visible warning." },
+    "detect": { "title": "🌍 Detection & persistence", "text": "Uses the visitor's browser language and remembers their choice." },
+    "lazy": { "title": "📦 Lazy loading", "text": "Keep each language in its own JSON file and download it only when needed." },
+    "events": { "title": "📣 Events", "text": "React to language changes with <code>onChange()</code> or a DOM event." },
+    "format": { "title": "💱 Formatting", "text": "Format numbers, currencies and dates in the active locale." },
+    "dynamic": { "title": "👀 Dynamic content", "text": "Translate content added later, manually or automatically." },
+    "xss": { "title": "🔒 XSS-safe", "text": "Interpolated values are HTML-escaped automatically." },
+    "ts": { "title": "🟦 TypeScript", "text": "Ships with type definitions for autocomplete in your editor." }
+  },
+  "install": {
+    "title": "Installation",
+    "cdnTitle": "CDN (recommended)",
+    "cdnText": "The script exposes a global <code>LanguageController</code> class.",
+    "downloadTitle": "Download",
+    "downloadText": "Download <code>LanguageController.js</code> from the <a href=\"https://github.com/kaikdandrade/language-controller/releases\">latest release</a> and include it in your project:",
+    "cjsTitle": "CommonJS / bundlers"
+  },
+  "quick": {
+    "title": "Quick start",
+    "step1": "<strong>1. Mark up your HTML</strong> with the path of each text in the dictionary:",
+    "step2": "<strong>2. Create the controller</strong> with your translations and activate a language:",
+    "step3": "<strong>3. Switch languages</strong> whenever you want — the whole page updates instantly:"
+  },
+  "dict": {
+    "title": "The dictionary",
+    "p1": "The object passed to the constructor has two properties:",
+    "languages": "<code>languages</code> (<strong>required</strong>): one entry per language. Each entry is either a translation object or the URL of a JSON file.",
+    "config": "<code>config</code> (optional): settings, described in <a href=\"#configuration\">Configuration</a>.",
+    "p2": "Every translation object <strong>must</strong> have a <code>lang</code> property with the language's HTML code (for example <code>en-US</code> or <code>pt-BR</code>). It is used for <code>&lt;html lang&gt;</code>, pluralization and formatting. Everything else is up to you — nest objects as deep as you like.",
+    "tip": "<strong>Tip:</strong> keep the same structure in every language. Keys missing in one language are looked up in <code>fallbackLanguage</code>."
+  },
+  "config": {
+    "title": "Configuration",
+    "redWarning": "red warning",
+    "dataset": "Name of the <code>data-*</code> attribute. <code>'i18n'</code> makes it <code>data-i18n</code>, <code>data-i18n-vars</code> and <code>data-i18n-attr</code>.",
+    "separator": "Separator used in key paths.",
+    "fallbackLanguage": "Language checked when a key is missing in the active one.",
+    "errorPlaceholder": "Text shown when a translation is missing everywhere.",
+    "defaultLanguage": "Initial language used by <code>init()</code>.",
+    "detectLanguage": "Makes <code>init()</code> try the browser language.",
+    "persist": "<code>true</code> remembers the choice in <code>localStorage</code> under <code>languageController</code>. A string sets a custom key.",
+    "observe": "Automatically translates elements added to the page later."
+  },
+  "guides": {
+    "title": "Guides",
+    "initial": {
+      "title": "Choosing the initial language",
+      "p1": "Call <code>init()</code> instead of <code>setLanguage()</code> to let the controller choose. It tries, in order:",
+      "li1": "The language saved in <code>localStorage</code> (when <code>persist</code> is on)",
+      "li2": "The browser language (when <code>detectLanguage</code> is on)",
+      "li3": "<code>defaultLanguage</code>",
+      "li4": "The first language in the dictionary",
+      "p2": "Browser detection matches both keys (<code>pt</code>) and <code>lang</code> values (<code>pt-BR</code>), and falls back to the base language — a visitor using <code>pt-PT</code> gets your <code>pt</code> translation."
+    },
+    "attrs": {
+      "title": "Translating attributes",
+      "p1": "Use <code>data-lang-attr</code> with <code>attribute:path</code> pairs separated by <code>;</code>. Values from <code>data-lang-vars</code> are available here too."
+    },
+    "interp": {
+      "title": "Interpolation",
+      "p1": "Put <code>{placeholders}</code> in your texts and pass the values when translating.",
+      "p2": "From HTML, use <code>data-lang-vars</code> with JSON:",
+      "p3": "Placeholders without a value are left as they are, so missing data is easy to spot."
+    },
+    "plural": {
+      "title": "Pluralization",
+      "p1": "Use an object with <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules\">plural categories</a> and pass <code>count</code>. The right form is chosen with <code>Intl.PluralRules</code> for the active language, so languages with complex rules (like Russian or Arabic) just work. <code>zero</code> is optional and used when <code>count</code> is <code>0</code>."
+    },
+    "fallback": {
+      "title": "Fallback language",
+      "p1": "When a key is missing in the active language, it is looked up in <code>fallbackLanguage</code>. If it is missing there too, <code>errorPlaceholder</code> is shown so the problem is visible instead of silent."
+    },
+    "lazy": {
+      "title": "Loading languages on demand (JSON)",
+      "p1": "Use a URL instead of an object and the language is downloaded the first time it is used. Already-loaded languages are switched instantly.",
+      "p2": "Each JSON file has the same shape as a language object, including <code>lang</code>:",
+      "p3": "You can also add languages later with <code>addLanguage('fr', './i18n/fr.json')</code>.",
+      "note": "JSON files are loaded with <code>fetch</code>, so open your page through a web server (not <code>file://</code>)."
+    },
+    "events": {
+      "title": "Listening for language changes"
+    },
+    "format": {
+      "title": "Formatting numbers, currencies and dates",
+      "p1": "All formatting uses the active language's <code>lang</code> value and accepts the standard <code>Intl</code> options."
+    },
+    "dynamic": {
+      "title": "Dynamic content",
+      "p1": "Elements added after a language is set can be translated in two ways:",
+      "p2": "Call <code>destroy()</code> to stop observing and remove all callbacks."
+    },
+    "selector": {
+      "title": "Building a language selector",
+      "p1": "A complete selector in a few lines — this page uses the same approach:"
+    }
+  },
+  "api": {
+    "title": "API reference",
+    "constructor": "Creates a controller. Throws if <code>languages</code> is missing.",
+    "init": "Picks and activates the initial language (saved → browser → default → first).",
+    "setLanguage": "Activates a language, updates <code>&lt;html lang&gt;</code> and translates the page. Loaded languages apply immediately.",
+    "t": "Translated text. <code>params</code> is an object (by name) or array (by position); <code>count</code> selects plurals.",
+    "getTextLanguage": "Same as <code>t()</code>.",
+    "translate": "Translates <code>data-lang</code> and <code>data-lang-attr</code> elements inside a container (default: <code>document</code>).",
+    "addLanguage": "Adds or replaces a language (object or JSON URL).",
+    "detectLanguage": "Dictionary language that matches the browser (or the given list).",
+    "onChange": "Runs <code>callback({ language, previous, locale })</code> on every change. Returns an unsubscribe function.",
+    "formatNumber": "Formats a number in the active locale.",
+    "formatCurrency": "Formats a currency value.",
+    "formatDate": "Formats a date.",
+    "isValidLanguage": "Whether the language exists in the dictionary.",
+    "getCurrentLanguage": "Active language code (e.g. <code>'en'</code>).",
+    "getSelectedLanguage": "Alias of <code>getCurrentLanguage()</code>.",
+    "getCurrentLanguageHTML": "Active HTML language code (e.g. <code>'en-US'</code>), or an empty string.",
+    "getLanguages": "All language codes.",
+    "getLanguagesHTML": "HTML code of each language (<code>null</code> if not loaded yet).",
+    "destroy": "Stops the observer and removes callbacks.",
+    "version": "Library version."
+  },
+  "ts": {
+    "title": "TypeScript",
+    "p1": "Type definitions are included in <code>LanguageController.d.ts</code>:"
+  },
+  "security": {
+    "title": "Security",
+    "s1": "Values passed for interpolation (from <code>t()</code> or <code>data-lang-vars</code>) are <strong>HTML-escaped</strong>, so user input such as names cannot inject markup or scripts.",
+    "s2": "Texts written <strong>in the dictionary</strong> are inserted as HTML, which lets you use tags like <code>&lt;br&gt;</code> or <code>&lt;strong&gt;</code>. Only put trusted content in your dictionaries.",
+    "s3": "Attribute values are set with <code>setAttribute</code>, which never interprets HTML."
+  },
+  "browsers": {
+    "title": "Browser support",
+    "p1": "All modern browsers (Chrome, Edge, Firefox, Safari). The library uses private class fields, <code>Object.hasOwn</code> and <code>Intl</code>, so Internet Explorer is not supported. Tests run on Node.js 18+."
+  },
+  "versioning": {
+    "title": "Versioning",
+    "p1": "This project follows <a href=\"https://semver.org/\">Semantic Versioning</a>. Use <code>@1</code> in the CDN URL to receive fixes and new features without breaking changes. See the <a href=\"https://github.com/kaikdandrade/language-controller/blob/main/CHANGELOG.md\">CHANGELOG</a> for what changed in each version."
+  },
+  "contributing": {
+    "title": "Contributing",
+    "p1": "Contributions are welcome! Bug reports, ideas, translations for this documentation and pull requests all help.",
+    "c1": "Fork the repository.",
+    "c2": "Create a branch: <code>git checkout -b feature/my-feature</code>.",
+    "c3": "Make your changes and run the tests: <code>npm test</code> (Node.js 18+, no install needed).",
+    "c4": "Update the CHANGELOG under <strong>Unreleased</strong>.",
+    "c5": "Commit using <a href=\"https://www.conventionalcommits.org/\">Conventional Commits</a> (e.g. <code>feat: add ...</code>, <code>fix: ...</code>).",
+    "c6": "Open a pull request."
+  },
+  "license": {
+    "title": "License",
+    "p1": "Released under the <a href=\"https://github.com/kaikdandrade/language-controller/blob/main/LICENSE\">MIT License</a>."
+  },
+  "footer": {
+    "madeBy": "Made with ❤️ by <a href=\"https://github.com/kaikdandrade\">Kaik D' Andrade</a> · If this project helps you, consider giving it a ⭐",
+    "translated": "This page is translated with LanguageController itself."
+  }
+}
