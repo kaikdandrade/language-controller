@@ -1,0 +1,39 @@
+{
+  "name": "language-controller",
+  "version": "1.0.0",
+  "description": "A lightweight, dependency-free i18n controller for translating the DOM in Vanilla JS.",
+  "main": "LanguageController.js",
+  "types": "LanguageController.d.ts",
+  "files": [
+    "LanguageController.js",
+    "LanguageController.d.ts"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "i18n",
+    "internationalization",
+    "localization",
+    "l10n",
+    "translation",
+    "vanilla-js",
+    "dom",
+    "pluralization",
+    "intl",
+    "no-dependencies"
+  ],
+  "author": "Kaik D' Andrade",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaikdandrade/language-controller.git"
+  },
+  "homepage": "https://kaikdandrade.github.io/language-controller/",
+  "engines": {
+    "node": ">=18"
+  },
+  "bugs": {
+    "url": "https://github.com/kaikdandrade/language-controller/issues"
+  }
+}
