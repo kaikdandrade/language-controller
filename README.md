@@ -39,7 +39,9 @@ Para utilizar o controlador, você deve passar um objeto de dicionário seguindo
 export const DICTIONARY = {
     config: {
         dataset: 'lang',    // Opcional. Padrão: 'lang' (resulta em data-lang)
-        separator: '/'      // Opcional. Padrão: '/'
+        separator: '/',     // Opcional. Padrão: '/'
+        fallbackLanguage: 'en', // Opcional. Idioma usado quando faltar uma chave
+        errorPlaceholder: '[missing]' // Opcional. Texto exibido quando a tradução não existir
     },
     languages: {
         en: {
