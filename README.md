@@ -100,6 +100,22 @@ Download [`LanguageController.js`](LanguageController.js) from the [latest relea
 <script src="./LanguageController.js"></script>
 ```
 
+### npm
+
+```bash
+npm install language-controller
+```
+
+```javascript
+// CommonJS
+const LanguageController = require('language-controller');
+
+// ES modules and bundlers
+import LanguageController from 'language-controller';
+```
+
+TypeScript types are included, so no `@types` package is needed.
+
 ### CommonJS / bundlers
 
 ```javascript
